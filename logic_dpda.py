@@ -371,12 +371,12 @@ def _update_parse_tree(
     if len(next_stack) < len(prev_stack):
         popped = prev_stack[0]
         if popped.startswith("h") or popped in NODE_LABELS:
-            end_lbl = "\\n" if token_type == "\\n" else repr(token_val)
-            tree_stack[-1].children.append(TreeNode(end_lbl))
+            if token_type == "\\n":
+                tree_stack[-1].children.append(TreeNode("'\\n'"))
             if len(tree_stack) > 1:
                 tree_stack.pop()
             if next_state == "qf":
-                tree_stack[0].children.append(TreeNode("'⊣'"))
+                tree_stack[0].children.append(TreeNode("'EOF'"))
         return
 
     if token_type == "\\n":

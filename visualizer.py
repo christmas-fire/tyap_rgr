@@ -14,7 +14,7 @@ try:
 except ImportError:  # pragma: no cover
     graphviz = None  # type: ignore[assignment]
 
-_NONTERMINAL_NODES = frozenset({"S", "B", "I+", "I", "C+", "C", "End"})
+_NONTERMINAL_NODES = frozenset({"S", "B", "I+", "I", "C+", "C", "E"})
 
 
 @dataclass
@@ -51,10 +51,18 @@ def _ensure_graphviz_in_path() -> None:
             break
 
 
+def _safe_label(symbol: str) -> str:
+    """Заменяет символы, отсутствующие в шрифте Arial (например ⊣), на читаемые."""
+    return symbol.replace("⊣", "EOF")
+
+
 def _node_style(symbol: str) -> Tuple[str, str]:
+    """Возвращает цвет и форму узла дерева вывода."""
     if symbol in {"S", "B"}:
         return "#DCEAFE", "ellipse"
-    if symbol in _NONTERMINAL_NODES:
+    if symbol in _NONTERMINAL_NODES or symbol in {"<i>", "<b>", "<b><i>", "<s>", "<code>"} or symbol.startswith(
+    ("Heading", "Bold", "Italic", "Strike", "Code")
+    ):
         return "#E2F7E1", "ellipse"
     if symbol == "λ":
         return "#F3F4F6", "ellipse"
@@ -74,7 +82,12 @@ def build_dot_source(root: TreeNode) -> str:
             node_id = f"n{counter}"
             counter += 1
             fill, shape = _node_style(node.symbol)
-            dot.node(node_id, label=node.symbol, fillcolor=fill, shape=shape)
+            dot.node(
+                node_id,
+                label=_safe_label(node.symbol),
+                fillcolor=fill,
+                shape=shape,
+            )
             if parent_id is not None:
                 dot.edge(parent_id, node_id)
             for child in node.children:
@@ -94,7 +107,8 @@ def build_dot_source(root: TreeNode) -> str:
         node_id = f"n{counter}"
         counter += 1
         fill, shape = _node_style(node.symbol)
-        escaped = node.symbol.replace('"', '\\"')
+        label = _safe_label(node.symbol)
+        escaped = label.replace("\\", "\\\\").replace('"', '\\"')
         lines.append(
             f'  {node_id} [label="{escaped}", '
             f'fillcolor="{fill}", shape="{shape}"];'
@@ -129,7 +143,10 @@ def render_tree_png(root: TreeNode) -> RenderResult:
         return RenderResult(
             png_path=None,
             dot_source=dot_source,
-            warning=f"Graphviz (dot) недоступен ({exc}) — использована отрисовка на Canvas.",
+            warning=(
+                f"Graphviz (dot) недоступен ({exc}) — "
+                "использована отрисовка на Canvas."
+            ),
         )
 
 
@@ -164,7 +181,8 @@ def draw_tree_on_canvas(canvas: tk.Canvas, root: TreeNode) -> None:
     def draw_nodes(node: TreeNode) -> None:
         x, y = positions[id(node)]
         fill, shape = _node_style(node.symbol)
-        text = node.symbol if len(node.symbol) <= 18 else node.symbol[:15] + "..."
+        raw_text = _safe_label(node.symbol)
+        text = raw_text if len(raw_text) <= 18 else raw_text[:15] + "..."
         half_w = max(22, min(90, len(text) * 4 + 10))
         if shape == "ellipse":
             canvas.create_oval(
@@ -193,6 +211,10 @@ def draw_tree_on_canvas(canvas: tk.Canvas, root: TreeNode) -> None:
     bbox = canvas.bbox("all")
     if bbox:
         canvas.configure(
-            scrollregion=(bbox[0] - 25, bbox[1] - 25, bbox[2] + 25, bbox[3] + 25)
+            scrollregion=(
+                bbox[0] - 25,
+                bbox[1] - 25,
+                bbox[2] + 25,
+                bbox[3] + 25,
+            )
         )
-        
