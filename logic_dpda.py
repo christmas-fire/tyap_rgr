@@ -217,7 +217,7 @@ def format_configuration(
 
 
 def _get_next_token(
-    remaining_input: str, state: str
+    remaining_input: str, state: str, stack: Tuple[str, ...]
 ) -> Tuple[Optional[Tuple[str, str, int]], Optional[str]]:
     """Выделяет следующую лексему из непрочитанной части входной цепочки"""
     if not remaining_input:
@@ -263,6 +263,34 @@ def _get_next_token(
             ):
                 consumed += 1
             return (f"h{count}", remaining_input[:consumed], consumed), None
+
+    if remaining_input.startswith("*"):
+        run_length = 0
+        while (
+            run_length < len(remaining_input)
+            and remaining_input[run_length] == "*"
+        ):
+            run_length += 1
+
+        closing_length = 0
+        first_closing_marker: Optional[str] = None
+        for marker in stack:
+            if marker not in {"*", "**", "***"}:
+                break
+            if first_closing_marker is None:
+                first_closing_marker = marker
+            closing_length += len(marker)
+            if (
+                closing_length == run_length
+                and first_closing_marker is not None
+            ):
+                return (
+                    first_closing_marker,
+                    first_closing_marker,
+                    len(first_closing_marker),
+                ), None
+            if closing_length > run_length:
+                break
 
     for sym in ("***", "**", "*", "~~", "`"):
         if remaining_input.startswith(sym):
@@ -521,7 +549,7 @@ def step_dpdt(
     delta_sym = dpdt["delta"]
     top_stack = stack[0]
 
-    token_info, lex_err = _get_next_token(remaining_input, state)
+    token_info, lex_err = _get_next_token(remaining_input, state, stack)
     if lex_err is not None:
         return False, state, remaining_input, stack, output_tape, lex_err, "", ""
 
