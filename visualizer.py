@@ -19,7 +19,7 @@ _NONTERMINAL_NODES = frozenset({"S", "B", "I+", "I", "C+", "C", "E"})
 
 @dataclass
 class RenderResult:
-    """Результат отрисовки дерева вывода."""
+    """Результат отрисовки дерева вывода"""
 
     png_path: Optional[str]
     dot_source: str
@@ -27,7 +27,7 @@ class RenderResult:
 
 
 def _ensure_graphviz_in_path() -> None:
-    """Добавляет стандартные пути Graphviz на Windows в PATH при наличии dot.exe."""
+    """Добавляет стандартные пути Graphviz на Windows в PATH при наличии dot.exe"""
     if shutil.which("dot") is not None:
         return
     candidates = [
@@ -52,12 +52,12 @@ def _ensure_graphviz_in_path() -> None:
 
 
 def _safe_label(symbol: str) -> str:
-    """Заменяет символы, отсутствующие в шрифте Arial (например ⊣), на читаемые."""
+    """Заменяет символы на читаемые"""
     return symbol.replace("⊣", "EOF")
 
 
 def _node_style(symbol: str) -> Tuple[str, str]:
-    """Возвращает цвет и форму узла дерева вывода."""
+    """Возвращает цвет и форму узла дерева вывода"""
     if symbol in {"S", "B"}:
         return "#DCEAFE", "ellipse"
     if symbol in _NONTERMINAL_NODES or symbol in {"<i>", "<b>", "<b><i>", "<s>", "<code>"} or symbol.startswith(
@@ -66,11 +66,11 @@ def _node_style(symbol: str) -> Tuple[str, str]:
         return "#E2F7E1", "ellipse"
     if symbol == "λ":
         return "#F3F4F6", "ellipse"
-    return "#FFF5D6", "box"
+    return "#F1DBFB", "box"
 
 
 def build_dot_source(root: TreeNode) -> str:
-    """Генерирует описание дерева вывода в формате DOT."""
+    """Генерирует описание дерева вывода в формате DOT"""
     if graphviz is not None:
         dot = graphviz.Digraph(comment="ParseTree", format="png")
         dot.attr("graph", rankdir="TB", bgcolor="white")
@@ -124,7 +124,7 @@ def build_dot_source(root: TreeNode) -> str:
 
 
 def render_tree_png(root: TreeNode) -> RenderResult:
-    """Рендерит дерево вывода в PNG с помощью Graphviz."""
+    """Рендерит дерево вывода в PNG с помощью Graphviz"""
     dot_source = build_dot_source(root)
     if graphviz is None:
         return RenderResult(
@@ -151,7 +151,7 @@ def render_tree_png(root: TreeNode) -> RenderResult:
 
 
 def draw_tree_on_canvas(canvas: tk.Canvas, root: TreeNode) -> None:
-    """Резервная отрисовка дерева вывода на tk.Canvas."""
+    """Резервная отрисовка дерева вывода на tk.Canvas"""
     canvas.delete("all")
     x_step = 95
     y_step = 65

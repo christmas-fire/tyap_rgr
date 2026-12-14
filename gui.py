@@ -13,7 +13,7 @@ from visualizer import draw_tree_on_canvas, render_tree_png
 
 
 class MarkdownTranslatorGUI:
-    """Главное окно графического интерфейса."""
+    """Главное окно"""
 
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
@@ -33,7 +33,7 @@ class MarkdownTranslatorGUI:
         self._build_ui()
 
     def _build_menu(self) -> None:
-        """Создаёт верхнее меню строго по требованиям задания и макета."""
+        """Верхнее меню"""
         menubar = tk.Menu(self.root)
 
         menubar.add_command(label="Автор", command=self.show_author)
@@ -54,7 +54,7 @@ class MarkdownTranslatorGUI:
         self.root.bind("<F5>", lambda _event: self.run_translation())
 
     def _build_ui(self) -> None:
-        """Создаёт 3 кнопки, две области (ввод/вывод) и строку ошибок."""
+        """Создаёт 3 кнопки, две формы и строку ошибок"""
         btn_bar = ttk.Frame(self.root, padding=(10, 8))
         btn_bar.pack(fill=tk.X)
 
@@ -166,14 +166,19 @@ class MarkdownTranslatorGUI:
             self.error_label.configure(fg="#065F46", bg="#ECFDF5")
 
     def run_translation(self) -> bool:
-        """Запускает МП-преобразователь на введённой цепочке."""
+        """Запускает автомат на введенной цепочке"""
         raw_input = self.input_box.get("1.0", tk.END)
         if raw_input.endswith("\n"):
             raw_input = raw_input[:-1]
 
+        def show_tree_step(tree: TreeNode) -> None:
+            self.last_tree = tree
+            draw_tree_on_canvas(self.tree_canvas, tree)
+            self.root.update_idletasks()
+
         try:
             accepted, trace_line, html_out, reason, parse_tree = run_dpdt(
-                self.dpdt, raw_input
+                self.dpdt, raw_input, on_step=show_tree_step
             )
 
             self.last_input = raw_input
@@ -202,7 +207,6 @@ class MarkdownTranslatorGUI:
 
             self.last_html = ""
             self._set_readonly_text(self.result_box, "")
-            self.tree_canvas.delete("all")
             self._set_error_status(f"Ошибка: {reason}", is_error=True)
             return False
 
@@ -210,7 +214,6 @@ class MarkdownTranslatorGUI:
             self.last_success = False
             self.last_html = ""
             self._set_readonly_text(self.result_box, "")
-            self.tree_canvas.delete("all")
             self._set_error_status(f"Ошибка обработки: {exc}", is_error=True)
             return False
 
@@ -238,7 +241,7 @@ class MarkdownTranslatorGUI:
         draw_tree_on_canvas(self.tree_canvas, tree)
 
     def load_from_file(self) -> None:
-        """Кнопка «Загрузить пример»: открывает .txt в текущей директории."""
+        """Кнопка «Загрузить пример»"""
         try:
             file_path = filedialog.askopenfilename(
                 title="Выберите файл с входной цепочкой",
@@ -267,7 +270,7 @@ class MarkdownTranslatorGUI:
             )
 
     def clear_input(self) -> None:
-        """Кнопка «Очистить»: очищает форму для ввода входной цепочки."""
+        """Кнопка «Очистить»"""
         self.input_box.delete("1.0", tk.END)
         self.error_label.configure(fg="#1F2937", bg="#F9FAFB")
         self.error_var.set("Поле ввода очищено.")
@@ -291,7 +294,7 @@ class MarkdownTranslatorGUI:
         )
 
     def show_help(self) -> None:
-        """Пункт меню «Справка» — формат входных данных и инструкция."""
+        """Пункт меню «Справка»"""
         win = tk.Toplevel(self.root)
         win.title("Справка")
         win.geometry("680x500")
@@ -327,9 +330,7 @@ class MarkdownTranslatorGUI:
             "  ~~текст~~               -> <s>текст</s>\n"
             "  `текст`                 -> <code>текст</code>\n\n"
             "Пример входных данных:\n"
-            "----------------------------------------\n"
-            f"{example}\n"
-            "----------------------------------------\n\n"
+            f"{example}\n\n"
             f"{get_grammar_and_sdts_text()}\n"
         )
         box.insert("1.0", help_text)
@@ -338,7 +339,7 @@ class MarkdownTranslatorGUI:
         ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=8)
 
     def show_calculations(self) -> None:
-        """Пункт меню «Расчёты»: отображает такты работы МП-преобразователя."""
+        """Пункт меню «Расчёты»"""
         self.run_translation()
         self.notebook.select(1)
 
@@ -360,7 +361,7 @@ class MarkdownTranslatorGUI:
         ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=8)
 
     def save_without_calculations(self) -> None:
-        """Пункт меню «1. Без расчетов»: сохраняет только выходной HTML."""
+        """Пункт меню «1. Без расчетов»"""
         if not self.run_translation():
             return
 
@@ -389,7 +390,7 @@ class MarkdownTranslatorGUI:
             )
 
     def save_with_calculations(self) -> None:
-        """Пункт меню «2. С расчетами»: входная цепочка, такты и HTML."""
+        """Пункт меню «2. С расчетами»"""
         if not self.run_translation():
             return
 
