@@ -89,7 +89,7 @@ class MarkdownTranslatorGUI:
         self.input_box.pack(fill=tk.BOTH, expand=True)
         main_paned.add(left_frame, weight=1)
 
-        # Правая часть: вкладки «Результат», «Расчеты», «Дерево вывода»
+        # Правая часть: вкладки "Результат", "Расчеты", "Дерево вывода"
         right_frame = ttk.Frame(main_paned)
         self.notebook = ttk.Notebook(right_frame)
         self.notebook.pack(fill=tk.BOTH, expand=True)
@@ -241,7 +241,7 @@ class MarkdownTranslatorGUI:
         draw_tree_on_canvas(self.tree_canvas, tree)
 
     def load_from_file(self) -> None:
-        """Кнопка «Загрузить пример»"""
+        """Кнопка Загрузить пример"""
         try:
             file_path = filedialog.askopenfilename(
                 title="Выберите файл с входной цепочкой",
@@ -270,13 +270,13 @@ class MarkdownTranslatorGUI:
             )
 
     def clear_input(self) -> None:
-        """Кнопка «Очистить»"""
+        """Кнопка Очистить"""
         self.input_box.delete("1.0", tk.END)
         self.error_label.configure(fg="#1F2937", bg="#F9FAFB")
         self.error_var.set("Поле ввода очищено.")
 
     def show_author(self) -> None:
-        """Пункт меню «Автор»."""
+        """Пункт меню Автор"""
         messagebox.showinfo(
             "Автор",
             "Бабешко Александр Владимирович\n"
@@ -284,7 +284,7 @@ class MarkdownTranslatorGUI:
         )
 
     def show_theme(self) -> None:
-        """Пункт меню «Тема»."""
+        """Пункт меню Тема"""
         messagebox.showinfo(
             "Тема",
             "Блок 7. Мини-компилятор\n"
@@ -294,7 +294,7 @@ class MarkdownTranslatorGUI:
         )
 
     def show_help(self) -> None:
-        """Пункт меню «Справка»"""
+        """Пункт меню Справка"""
         win = tk.Toplevel(self.root)
         win.title("Справка")
         win.geometry("680x500")
@@ -315,12 +315,12 @@ class MarkdownTranslatorGUI:
         help_text = (
             "Инструкция по работе:\n"
             "1. Введите текст на языке разметки в левое поле (или нажмите\n"
-            "   «Загрузить пример» для выбора текстового файла).\n"
-            "2. Нажмите «Транслировать (F5)».\n"
+            "   Загрузить пример для выбора текстового файла).\n"
+            "2. Нажмите Транслировать (F5).\n"
             "3. В правой части выберите вкладку:\n"
-            "   - «Результат» — готовый HTML;\n"
-            "   - «Расчеты» — все такты МП-преобразователя;\n"
-            "   - «Дерево вывода» — граф дерева вывода.\n"
+            "   - Результат — готовый HTML;\n"
+            "   - Расчеты — все такты МП-преобразователя;\n"
+            "   - Дерево вывода — граф дерева вывода.\n"
             "4. При ошибке разбора её описание появится в нижней строке.\n\n"
             "Поддерживаемые конструкции:\n"
             "  # текст                 -> <h1>текст</h1> (и так вплоть до <h6>)\n"
@@ -339,7 +339,7 @@ class MarkdownTranslatorGUI:
         ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=8)
 
     def show_calculations(self) -> None:
-        """Пункт меню «Расчёты»"""
+        """Пункт меню Расчёты"""
         self.run_translation()
         self.notebook.select(1)
 
@@ -361,7 +361,7 @@ class MarkdownTranslatorGUI:
         ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=8)
 
     def save_without_calculations(self) -> None:
-        """Пункт меню «1. Без расчетов»"""
+        """Пункт меню 1. Без расчетов"""
         if not self.run_translation():
             return
 
@@ -390,7 +390,7 @@ class MarkdownTranslatorGUI:
             )
 
     def save_with_calculations(self) -> None:
-        """Пункт меню «2. С расчетами»"""
+        """Пункт меню 2. С расчетами"""
         if not self.run_translation():
             return
 
