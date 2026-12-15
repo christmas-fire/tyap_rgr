@@ -19,14 +19,11 @@ NODE_LABELS = {
 
 @dataclass
 class TreeNode:
-    """Узел дерева вывода грамматики."""
-
     symbol: str
     children: List["TreeNode"] = field(default_factory=list)
 
 
 def get_grammar_and_sdts_text() -> str:
-    """Возвращает формальное описание КС-грамматики и СУ-схемы."""
     lines = [
         "КС-грамматика G = ({S, B, I+, I, C+, C, E}, {h1-6, ***, **, *, ~~, `, text, \\n}, P, S):",
         "   P:",
@@ -69,16 +66,8 @@ def _format_state(base: str, mask: Tuple[str, ...]) -> str:
     return f"{base}[{codes}]"
 
 
-def _parse_mask_from_state(state: str) -> Tuple[str, ...]:
-    if "[" not in state:
-        return ()
-    inside = state[state.index("[") + 1 : state.index("]")]
-    rev_map = {v: k for k, v in TAG_SHORT.items()}
-    return tuple(rev_map[c] for c in inside.split(",") if c)
-
-
 def create_markdown_dpdt() -> Dict[str, Any]:
-    """Создаёт формальный МП-преобразователь для языка разметки Markdown -> HTML."""
+    """Создаёт МП-преобразователь"""
     all_masks: List[Tuple[str, ...]] = []
     for bits in product((False, True), repeat=len(INLINE_TAGS)):
         mask = tuple(tag for tag, flag in zip(INLINE_TAGS, bits) if flag)
@@ -107,7 +96,7 @@ def create_markdown_dpdt() -> Dict[str, Any]:
         Tuple[str, Tuple[str, ...], str],
     ] = {}
 
-    # 1. Начало документа (q0) и начало новой строки (q_nl)
+    # q0 | q_nl
     for start_state in ("q0", "q_nl"):
         for k in range(1, 7):
             hk = f"h{k}"
@@ -132,7 +121,7 @@ def create_markdown_dpdt() -> Dict[str, Any]:
 
     transitions[("q_nl", "⊣", "z0")] = ("qf", (), "")
 
-    # 2. Обязательное непустое содержимое внутри заголовка или тега (q_need)
+    # q_need
     for mask in all_masks:
         q_need = _format_state("q_need", mask)
         q_next_1 = _format_state("q1", mask)
@@ -150,7 +139,7 @@ def create_markdown_dpdt() -> Dict[str, Any]:
                         OPEN_HTML[tag],
                     )
 
-    # 3. Продолжение строки и закрытие тегов (q1)
+    # q1
     for mask in all_masks:
         q_curr = _format_state("q1", mask)
         q_c_need = _format_state("q_code_need", mask)
@@ -175,7 +164,7 @@ def create_markdown_dpdt() -> Dict[str, Any]:
                 CLOSE_HTML[tag],
             )
 
-    # Завершение строки (\n) или всей цепочки (⊣) возможно только при mask == ()
+    # выход из q1
     transitions[("q1", "\\n", "z0")] = ("q_nl", ("z0",), "\n")
     transitions[("q1", "⊣", "z0")] = ("qf", (), "")
     for k in range(1, 7):
@@ -183,7 +172,7 @@ def create_markdown_dpdt() -> Dict[str, Any]:
         transitions[("q1", "\\n", hk)] = ("q_nl", (), f"</h{k}>\n")
         transitions[("q1", "⊣", hk)] = ("qf", (), f"</h{k}>")
 
-    # 4. Состояния встроенного кода (`...`)
+    # q_code_need | q_code
     for mask in all_masks:
         q_c_need = _format_state("q_code_need", mask)
         q_c = _format_state("q_code", mask)
@@ -317,7 +306,7 @@ def _diagnose_syntax_error(
     stack: Tuple[str, ...],
     delta_sym: str,
 ) -> str:
-    """Формирует понятное сообщение об ошибке при отсутствии перехода"""
+    """Формирует сообщение об ошибке при отсутствии перехода"""
     sym_str = "\\n" if token_type == "\\n" else (token_val if token_val else "λ")
     missing_rule = f"отсутствует переход {delta_sym}({state},{sym_str},{top_stack})"
 
@@ -373,7 +362,7 @@ def _diagnose_syntax_error(
 def _build_grammar_parse_tree(
     tokens: List[Tuple[str, str]], complete: bool = True
 ) -> TreeNode:
-    """Строит дерево, явно раскрывая нетерминалы и продукции КС-грамматики."""
+    """Построение дерева"""
     position = 0
 
     def peek() -> Optional[Tuple[str, str]]:
@@ -383,7 +372,7 @@ def _build_grammar_parse_tree(
         nonlocal position
         token = peek()
         if token is None and not complete and expected is not None:
-            # Ожидаемый терминал показывается как незавершённый лист.
+            # Ожидаемый терминал показывается как незавершённый лист
             return expected, ""
         if token is None or (expected is not None and token[0] != expected):
             found = token[0] if token else "конец токенов"

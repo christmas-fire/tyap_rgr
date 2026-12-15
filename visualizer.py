@@ -1,5 +1,3 @@
-"""Отрисовка дерева вывода с помощью Graphviz и резервной схемы на Canvas."""
-
 from dataclasses import dataclass
 import os
 import shutil
