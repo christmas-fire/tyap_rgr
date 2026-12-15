@@ -12,7 +12,7 @@ from logic_dpda import (
 from visualizer import draw_tree_on_canvas, render_tree_png
 
 
-class MarkdownTranslatorGUI:
+class TranslatorGUI:
     """Главное окно"""
 
     def __init__(self, root: tk.Tk) -> None:

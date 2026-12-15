@@ -1,11 +1,11 @@
 import tkinter as tk
 
-from gui import MarkdownTranslatorGUI
+from gui import TranslatorGUI
 
 
 def main() -> None:
     root = tk.Tk()
-    MarkdownTranslatorGUI(root)
+    TranslatorGUI(root)
     root.mainloop()
 
 
